@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>晚间节目对时 · 社区电台</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#152f3b;--muted:#506975;--rule:#dce6e8;--teal:#006e6b;--num:Consolas,monospace}
+body{margin:0;background:#eff4f5;color:var(--ink);font:16px/1.5 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{margin:auto;width:min(92%,1104px);min-width:880px}
+header,header div,h1,footer,.edit,button,.readout{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{height:clamp(78px,12vh,110px)}
+h1{font-size:25px;letter-spacing:1px;margin:0;gap:12px}
+svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2;display:block}
+h1 svg{color:var(--teal);width:36px;stroke-width:3.5}
+header div{color:var(--muted);font-size:15px;gap:10px}
+header time{color:var(--ink);font:600 19px var(--num)}
+header div svg{width:36px;color:#81989f;stroke-width:1.5;margin:0 4px}
+section{background:#123542;color:white;border-radius:14px;display:grid;grid-template-columns:29% 1fr 210px;align-items:center;padding:0 3.4%;height:clamp(126px,17.5vh,154px)}
+.readout{grid-column:span 2}
+.handoff{width:40%;border-right:1px solid #43606b}
+.adjust{padding-left:6%;flex:1;color:#ffbd73}
+.caption{font-size:15px;color:#c3d6dc;margin-bottom:5px}
+#eta{display:block;font:700 clamp(41px,3.8vw,48px)/54px var(--num);letter-spacing:.02em}
+#advice{display:flex;gap:10px;align-items:center;height:54px;font-weight:600;font-size:clamp(24px,2.3vw,29px)}
+#advice strong{font:700 clamp(37px,3.6vw,46px)/1 var(--num)}
+.early{color:#95d8ff}.match{color:#79efc4}.invalid{color:#ffae9b}
+.actions{justify-self:end;text-align:center}
+button{cursor:pointer;justify-content:center;font:inherit;border:0;border-radius:7px;padding:0}
+button:disabled{cursor:default}
+#confirm{width:172px;height:47px;background:#76edc1;color:#103d39;gap:9px;font-size:17px;font-weight:700;margin:auto}
+#confirm svg{display:none;width:20px;stroke-width:2.4}
+#confirm.done svg{display:block}
+#confirm:disabled{background:#375461;color:#cad7dc}
+#confirm:enabled:hover{background:#a1ffdb}
+#confirm:enabled:active{background:#65d9b0}
+#confirm.done{background:transparent;border:1px solid #79efc4;color:#79efc4}
+#notice{margin-top:8px;color:#c3d6dc;font-size:13px}
+table{border-radius:12px;border-spacing:0;overflow:hidden;background:white;width:100%;margin-top:clamp(16px,2.6vh,26px);table-layout:fixed;border:1px solid #d6e1e4}
+th,td{padding:0;text-align:center}
+thead th{background:#e2ebee;font-size:14px;height:clamp(44px,6.2vh,52px);color:#425d68;font-weight:600}
+th:first-child{text-align:left;padding-left:3%}
+tbody th,td{height:clamp(68px,9.8vh,84px);border-top:1px solid var(--rule)}
+tbody th{font-weight:600;font-size:17px}
+tbody th span{font:normal 15px var(--num);margin-right:15px;letter-spacing:1px;color:#647e87}
+tbody tr:focus-within{background:#f1fbfa}
+td{font:600 22px var(--num)}
+td:last-child{position:relative}
+td:last-child:before{position:absolute;content:"";width:22px;height:12px;top:calc(50% - 6px);left:-11px;background:#8ca1aa;clip-path:polygon(0 44%,84% 44%,65% 8%,74% 8%,100% 50%,74% 92%,65% 92%,84% 56%,0 56%)}
+.edit{justify-content:center;gap:6px;position:relative}
+.edit button{width:40px;height:40px;color:var(--teal);background:transparent}
+.edit button svg{width:20px}
+.edit button:hover{background:#d5f1ec}
+.edit button:active{background:#b1e6dc}
+.edit button:disabled{background:transparent;color:#a7b8bc}
+input{width:52px;height:40px;border:1px solid #8fa9b2;background:#fff;border-radius:6px;font:inherit;text-align:center;color:#123b43;padding:0}
+input:hover{border-color:var(--teal)}
+input:focus,button:focus-visible{outline:3px solid #16988d;outline-offset:2px}
+#confirm:focus-visible{outline-color:white}
+input::selection{background:#b2ede0}
+input[aria-invalid=true]{border-color:#ba3e2a;background:#fff3ef;color:#9e2213}
+.error{position:absolute;top:calc(100% + 6px);font:13px/17px "Microsoft YaHei UI",sans-serif;color:#ab2917;white-space:nowrap}
+.edit:has(.error:not(:empty)){transform:translateY(-10px)}
+.edit input[aria-invalid=true]:focus{outline:2px solid #ba3e2a;outline-offset:1px}
+.delta{font:15px "Microsoft YaHei UI",sans-serif;color:var(--muted)}
+.delta svg{display:inline-block;width:16px;vertical-align:-2px;margin-right:5px}
+.changed{color:var(--teal);font-weight:600}
+.fixed{color:#506774;letter-spacing:.07em}
+footer{color:var(--muted);font-size:14px;margin:16px 1px}
+footer span{display:flex;align-items:center;gap:7px}
+footer svg{width:17px}
+@media(max-width:1050px){main{width:94%}section{padding:0 3%;grid-template-columns:29% 1fr 185px}#advice{gap:7px}tbody th span{margin-right:10px}td{font-size:21px}}
+</style>
+<main>
+<header>
+ <h1><svg aria-hidden="true" viewBox="0 0 38 38"><path d="M3 16v6M11 9v20M19 3v32M27 12v14M35 16v6"/></svg>晚间节目对时</h1>
+ <div>开播 <time>18:40:00</time><svg aria-hidden="true" viewBox="0 0 36 16"><path d="M1 8h33m-6-6 6 6-6 6"/></svg>交接新闻 <time>19:00:00</time></div>
+</header>
+<section aria-label="交接核对">
+ <div class="readout" role="status" aria-atomic="true">
+  <div class="handoff"><div class="caption">预计交接</div><b id="eta"></b></div>
+  <div id="state"><div class="caption" id="length"></div><div id="advice"></div></div>
+ </div>
+ <div class="actions" aria-live="polite" aria-atomic="true">
+  <button id="confirm" disabled aria-describedby="notice"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg><span>确认播单</span></button>
+  <div id="notice"></div>
+ </div>
+</section>
+<table aria-label="今晚播单">
+ <colgroup><col style="width:21%"><col style="width:27%"><col style="width:14%"><col><col></colgroup>
+ <thead><tr><th scope="col">节目内容</th><th scope="col">时长（分 : 秒）</th><th scope="col">较原试排</th><th scope="col">开始时刻</th><th scope="col">结束时刻</th></tr></thead>
+ <tbody></tbody>
+</table>
+<footer>
+ <span id="rules"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5m0-9v.3"/></svg>分、秒各填 0–59 的整数，每段至少 1 秒。用 − / + 微调 1 秒。</span>
+ <span>本地模拟，刷新后恢复原试排</span>
+</footer>
+</main>
+<script>
+'use strict'
+const get=id=>document.getElementById(id)
+const pad=n=>String(n).padStart(2,'0')
+const clock=t=>[Math.floor(t/3600),Math.floor(t/60)%60,t%60].map(pad).join(':')
+const mmss=t=>[pad(Math.floor(t/60)),pad(t%60)]
+const start=18*3600+40*60, target=19*3600
+const button=get('confirm')
+let confirmed=false, expired=false
+const lock='<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>固定'
+const rows=[['开场台呼',20],['街巷速递',280],['人物访谈',570],['周末预告',310],['交接片花',35]].map(([name,base],index)=>{
+ const fixed=index===0||index===4
+ const tr=document.querySelector('tbody').insertRow()
+ const step=dir=>{
+   const label=dir<0?'减少 1 秒':'增加 1 秒'
+   return '<button aria-label="'+name+label+'" title="'+label+'"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14'+(dir>0?'M12 5v14':'')+'"/></svg></button>'
+ }
+ const fields=mmss(base).map((v,i)=>'<input type="text" inputmode="numeric" autocomplete="off" aria-label="'+name+(i?' 秒':' 分')+'" aria-describedby="error'+index+' rules" value="'+v+'">')
+ const edit='<div class="edit">'+step(-1)+fields.join(':')+step(1)+'<div class="error" id="error'+index+'" aria-live="polite"></div></div>'
+ tr.innerHTML='<th scope="row"><span>'+pad(index+1)+'</span>'+name+'</th><td>'+(fixed?'<span class="fixed">'+mmss(base).join(':')+'</span>':edit)+'</td><td class="delta">'+(fixed?lock:'')+'</td><td></td><td></td>'
+ const inputs=[...tr.querySelectorAll('input')]
+ const steps=[...tr.querySelectorAll('button')]
+ const row={base,inputs,steps,cells:tr.cells,error:get('error'+index),value:base}
+ inputs.forEach(el=>{
+   el.onfocus=()=>el.select()
+   el.oninput=changed
+   el.onblur=()=>{if(valid(el.value)&&el.value!==pad(+el.value))el.value=pad(+el.value)}
+ })
+ steps.forEach((b,i)=>b.onclick=()=>{
+   if(row.value===null)return
+   const next=row.value+(i?1:-1)
+   if(next<1||next>3599)return
+   mmss(next).forEach((v,j)=>inputs[j].value=v)
+   changed()
+ })
+ return row
+})
+function valid(v){return /^\d+$/.test(v)&&Number(v)<=59}
+function read(row){
+ const {inputs,steps,base,cells,error}=row
+ if(!inputs.length)return
+ const bad=inputs.map(el=>!valid(el.value))
+ const seconds=Number(inputs[0].value)*60+Number(inputs[1].value)
+ const zero=!bad.some(Boolean)&&seconds===0
+ const which=bad.every(Boolean)?'分和秒':bad[0]?'分钟':'秒数'
+ const errorText=zero?'每段至少 1 秒':bad.some(Boolean)?which+'应为 0–59 的整数':''
+ if(error.textContent!==errorText)error.textContent=errorText
+ inputs.forEach((el,i)=>el.setAttribute('aria-invalid',bad[i]||zero))
+ const ok=!error.textContent
+ row.value=ok?seconds:null
+ steps[0].disabled=!ok||seconds===1
+ steps[1].disabled=!ok||seconds===3599
+ const delta=seconds-base
+ cells[2].textContent=!ok?'—':delta===0?'未改动':(delta<0?'−':'+')+Math.abs(delta)+' 秒'
+ cells[2].classList.toggle('changed',ok&&delta!==0)
+}
+function changed(){
+ if(confirmed)expired=true
+ confirmed=false
+ render()
+}
+function render(){
+ let end=start
+ for(const row of rows){
+   read(row)
+   row.cells[3].textContent=end===null?'—':clock(end)
+   // 只保留仍能确定的时刻，错误段之后不再推算。
+   end=end===null||row.value===null?null:end+row.value
+   row.cells[4].textContent=end===null?'—':clock(end)
+ }
+ const ok=end!==null, ready=end===target
+ get('eta').textContent=ok?clock(end):'--:--:--'
+ get('length').textContent=ok?'总时长 '+Math.floor((end-start)/60)+' 分 '+pad((end-start)%60)+' 秒':'暂无法计算交接时间'
+ const seconds=Math.abs(end-target)
+ const duration=(seconds>=60?'<strong>'+Math.floor(seconds/60)+'</strong>分':'')+(seconds%60?'<strong>'+seconds%60+'</strong>秒':'')
+ get('state').className='adjust '+(!ok?'invalid':ready?'match':end<target?'early':'late')
+ get('advice').innerHTML=!ok?'请修正下方时长':ready?'准点交接':(end<target?'需补上':'需剪掉')+duration
+ button.disabled=!ready||confirmed
+ button.classList.toggle('done',confirmed)
+ button.querySelector('span').textContent=confirmed?'播单已确认':expired?'重新确认播单':'确认播单'
+ const notice=confirmed?'修改时长后需重新确认':ready?(expired?'原确认已失效':'请核对各段进出时间'):expired?'原确认已失效，准点后可确认':'准点后可确认'
+ if(get('notice').textContent!==notice)get('notice').textContent=notice
+}
+button.onclick=()=>{
+ render()
+ if(button.disabled)return
+ confirmed=true
+ expired=false
+ render()
+}
+render()
+</script>
+</html>

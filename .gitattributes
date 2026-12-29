@@ -1,0 +1,6 @@
+# 保留已核对的上游文件和独立示例的原始字节
+* -text
+*.png binary
+/.local export-ignore
+/.local/** export-ignore
+*.zip export-ignore

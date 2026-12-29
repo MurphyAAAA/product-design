@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>折菱 · XZ-047 · 岫织打样室</title>
+<style>
+*{box-sizing:border-box}
+:root{font:clamp(14px,1.11vw,18px)/1.5 "Microsoft YaHei",sans-serif;color:#1a2d41;--muted:#586574;--ink:#233e60;--line:#dee1e2;--red:#c44022;--green:#08765b;--cream:#f6e9d3}
+body{margin:0;background:#f4f4f1;min-height:680px;height:100vh;display:flex;flex-direction:column;min-width:1140px}
+header,footer,.bar,.row,.group,button,h2,label,.state,.swatches{display:flex;align-items:center}
+header,footer,.bar,.row{justify-content:space-between}
+header,footer{padding:0 2.5rem;flex:none}
+header{background:#172e48;color:white;height:4.5rem}
+.group{gap:1rem}
+header svg{width:2.6rem;height:2.6rem;color:#f3d098}
+h1,h2{margin:0;font-size:1.3rem}
+h1{letter-spacing:.08em}
+header .group:last-child{gap:1.7rem;color:#e2e8ee}
+header strong{font-size:1.15rem;color:white}
+header b{font:600 1.08rem Consolas,monospace;color:white}
+header .sep{border-left:1px solid #52657b;padding-left:1.5rem}
+main{flex:1;min-height:0;padding:1.4rem 2.5rem;display:grid;grid-template-columns:1.1fr 1fr;grid-template-rows:minmax(0,1fr) minmax(13.9rem,37%);gap:1.3rem}
+section{background:white;box-shadow:0 1px 3px #25354808;border:1px solid var(--line);border-radius:.85rem;padding:0 1.5rem;display:flex;flex-direction:column;min-width:0}
+section:first-child{grid-row:span 2}
+.bar{height:4.1rem;flex:none}
+h2{gap:.85rem;font-size:1.25rem}
+small,.sub{font-size:.94rem;color:var(--muted);font-weight:400}
+button{border:0;background:transparent;cursor:pointer;color:inherit;font:inherit;justify-content:center;gap:.5rem;padding:0}
+button:disabled{cursor:default;color:#9098a1}
+button:focus-visible,label:has(:focus-visible){outline:3px solid #008673;outline-offset:2px}
+svg{width:1.22rem;height:1.22rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:flex;gap:.55rem;align-items:center}
+#edits{color:var(--green);margin-right:.45rem}
+.changed{position:relative}
+.changed:after{position:absolute;right:1px;top:1px;content:"";border:.29rem solid transparent;border-right-color:#087462;border-top-color:#087462}
+.B.changed:after{border-right-color:#71e4c3;border-top-color:#71e4c3}
+.tools button{border:1px solid var(--line);padding:.38rem .75rem;border-radius:.45rem;font-size:.95rem}
+.tools button:enabled:hover{background:#f0f4f8;border-color:#a1adbb}
+.tools button:active{transform:translateY(1px)}
+.chart{container-type:size;flex:1;display:grid;place-items:center}
+#unit{--s:min(calc((100cqw - 2rem)/16),calc((100cqh - 1.9rem)/12));display:grid;grid-template-columns:2rem repeat(16,var(--s));grid-template-rows:1.9rem repeat(12,min(calc((100cqh - 1.9rem)/12),calc(var(--s)*1.13)));user-select:none}
+.num{display:grid;place-items:center;font:1rem Consolas,monospace;color:#546272}
+.num.warn{color:var(--red);font-weight:bold}
+.num.current{color:var(--green);font-weight:bold}
+#grid{display:grid;grid-column:2/18;grid-row:2/14;grid-template-columns:repeat(16,1fr);position:relative;box-shadow:0 0 0 1px #cec9bd;border-radius:2px}
+.cell{background:var(--cream);color:#695c49;border:.5px solid #fff8;font:500 min(1rem,calc(var(--s)*.45)) Arial}
+.cell.B{background:var(--ink);color:#e8edf3;border-color:#ffffff35}
+.cell:focus-visible,.cell:hover{outline:3px solid #00877d;outline-offset:-3px;z-index:3;box-shadow:inset 0 0 0 4px #fff}
+.mark{position:absolute;pointer-events:none;border:3px solid #ef5d37;box-shadow:0 0 0 1px white,inset 0 0 0 1px white;border-radius:4px;background:#ff6b3015}
+.mark.lit{background:#ff8b364d;box-shadow:0 0 0 2px white,0 0 0 4px #c54220}
+.swatches{gap:1.2rem;height:3.7rem;flex:none}
+.swatches span{display:flex;align-items:center;gap:.45rem}
+.swatches i{width:1.16rem;height:1.16rem;border-radius:.25rem;background:var(--cream);border:1px solid #1a2d4124}
+.swatches #blue{background:var(--ink)}
+#hint{margin-left:auto;display:flex;gap:.45rem;align-items:center}
+label{cursor:pointer;gap:.6rem;color:#425263;font-size:.94rem}
+input{position:absolute;opacity:0;width:1px}
+label i{background:#b7c0c7;width:2.3rem;height:1.3rem;border-radius:1rem;padding:.19rem}
+label i:before{content:"";background:white;display:block;width:.92rem;height:.92rem;border-radius:50%;box-shadow:0 1px 3px #14293c26}
+input:checked+i{background:var(--ink)}
+input:checked+i:before{margin-left:1rem}
+.fabric{position:relative;flex:1;margin-bottom:1.4rem;overflow:hidden;border-radius:.36rem;background:#212c39}
+canvas,.fabric svg{position:absolute;width:100%;height:100%}
+.fabric svg{pointer-events:none;stroke-width:.16;stroke:#ff754d;filter:drop-shadow(0 0 .08px #172e48)}
+#seams{stroke:white;stroke-dasharray:.35 .35;stroke-width:.115;filter:drop-shadow(0 0 .09px black)}
+#status{font-size:.93rem;background:#fff0e9;color:var(--red);padding:.2rem .6rem;border-radius:.4rem;font-weight:600}
+#status.ok{color:var(--green);background:#e8f6f1}
+#checks{overflow:auto;flex:1;min-height:0;margin:0 -.55rem 1rem;padding:0 .55rem}
+.row{width:100%;height:50%;min-height:3.6rem;max-height:5.2rem;border-top:1px solid #e8e9ea;display:grid;grid-template-columns:4rem 1fr 6.7rem 5rem 4.6rem;text-align:left}
+[hidden]{display:none!important}
+#pages{display:flex;gap:.35rem;align-items:center;font-size:.92rem;font-variant-numeric:tabular-nums}
+#pages button{width:1.95rem;height:1.95rem;border:1px solid var(--line);border-radius:.35rem}
+#pages button:hover:enabled{background:#edf2f8}
+.row:hover,.row[aria-pressed=true]{background:#fff4ed}
+.row:focus-visible{outline-offset:-3px}
+.row strong{font-weight:600}
+.row b{color:var(--red)}
+.row span:last-child{display:flex;align-items:center;gap:.32rem;color:var(--ink);justify-content:flex-end}
+.empty strong{display:flex;align-items:center;gap:.45rem;font-size:1.09rem}
+.empty small{display:flex;flex-wrap:wrap;justify-content:center;gap:1.45rem}
+.empty{height:100%;flex-direction:column;color:var(--green);background:#f1f9f5;display:flex;align-items:center;justify-content:center;gap:.6rem;border-radius:.5rem}
+footer{height:4.85rem;border-top:1px solid var(--line);background:white}
+.state{gap:.75rem}
+.state svg{width:1.5rem;height:1.5rem}
+.state strong{font-size:1.1rem}
+#state{color:var(--red)}
+#state.ready{color:var(--green)}
+#confirm{height:3rem;min-width:11rem;padding:0 1.15rem;border-radius:.55rem;color:white;background:var(--ink);font-weight:600}
+#confirm:enabled:hover{background:#132b4a}
+#confirm:disabled{background:#e5e9ec;color:#697480}
+#confirm.signed{background:#e4f4eb;color:var(--green)}
+@media(max-height:780px){:root{font-size:14px}}
+</style>
+<body>
+<header>
+<div class="group">
+<svg viewBox="0 0 40 40" style="stroke-width:2.5"><path d="M20 2 32 14 20 26 8 14Z M20 14 32 26 20 38 8 26Z M2 20 14 8 26 20 14 32Z M14 20 26 8 38 20 26 32Z"/></svg>
+<h1>岫织打样室</h1><span class="sep">双纱提花校样</span>
+</div>
+<div class="group"><strong>折菱 · 围巾</strong><span class="sep">花号　<b>XZ-047</b></span><span>稿次　<b>03</b></span></div>
+</header>
+<main>
+<section>
+<div class="bar"><h2>单元稿<small>16 针 × 12 行</small></h2>
+<div class="tools"><small id="edits"></small><button id="undo" title="Ctrl + Z"><svg viewBox="0 0 24 24"><path d="M9 4 3 10l6 6M3 10h12a6 6 0 0 1 0 12" transform="translate(0 -1)"/></svg>撤销</button>
+<button id="redo" title="Ctrl + Y"><svg viewBox="0 0 24 24"><path d="M15 4 21 10l-6 6M21 10H9a6 6 0 0 0 0 12" transform="translate(0 -1)"/></svg>重做</button></div></div>
+<div class="chart"><div id="unit"><div id="grid"></div></div></div>
+<div class="swatches"><span><i></i><b>A</b> 主纱</span><span><i id="blue"></i><b>B</b> 配纱</span><small id="hint"></small></div>
+</section>
+<section>
+<div class="bar"><h2>连续花面<small>横向 3 次 × 纵向 2 次</small></h2>
+<label><input type="checkbox" id="toggle"><i></i>显示接缝</label></div>
+<div class="fabric">
+<canvas id="cloth" width="1536" height="768" aria-label="三列两排连续织纹预览"></canvas>
+<svg viewBox="0 0 48 24" preserveAspectRatio="none"><path id="seams" visibility="hidden" d="M16 0V24M32 0V24M0 12H48"/><path id="outline" style="stroke:white;stroke-width:.33"/><path id="focusMark"/></svg>
+</div>
+</section>
+<section>
+<div class="bar"><h2>浮线检查<span id="status"></span></h2>
+<div id="pages" hidden>
+<button id="previous" aria-label="上一页超限" title="上一页"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+<span id="page" aria-live="polite"></span>
+<button id="next" aria-label="下一页超限" title="下一页"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</div><small>每行首尾相接 · 背面浮线最多跨 4 针</small></div>
+<div id="checks"></div>
+</section>
+</main>
+<footer>
+<div class="state" id="state" role="status"></div>
+<div class="group"><small>仅本页有效，刷新恢复来稿</small>
+<button id="confirm"></button></div>
+</footer>
+<script>
+const $=id=>document.getElementById(id)
+const pattern=`AABBAABBBBAABBAA
+ABBAABBAABBAABBA
+BBAABAAAAABBAABB
+BAABBAABBAABBAAB
+AABBAABBBBAABBAA
+ABBAABBAABBAABBA
+BBAABBAAAABBAABB
+ABBAABBAABBAABBA
+AABBAABBBBAABAAA
+BAABBAABBAABBAAB
+BBAABBAAAABBAABB
+ABBAABBAABBAABBA`.split('\n').map(s=>[...s])
+const original=pattern.flat()
+const other=y=>y==='A'?'B':'A'
+const pad=i=>String(i+1).padStart(2,'0')
+const icon=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+d+'"/></svg>'
+const check=icon('M4 12l5 5L20 6')
+const pin=icon('M19.5 12a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0M12 2v4m0 12v4M2 12h4m12 0h4M12 11v2')
+const chart=$('grid'),list=$('checks'),undo=[],redo=[],cells=[],rows=[],cols=[]
+let pageNo=0,signed=false,revoked=false,active=-1,tabCell=0,issues=[]
+function label(i){
+ const el=document.createElement('div')
+ el.className='num'
+ el.textContent=i<0?'':pad(i)
+ $('unit').append(el)
+ return el
+}
+label(-1)
+for(let j=0;j<16;j++)cols.push(label(j))
+for(let i=0;i<12;i++){
+ rows.push(label(i))
+ for(let j=0;j<16;j++){
+  const k=i*16+j,b=document.createElement('button')
+  cells.push(b)
+  b.tabIndex=k?-1:0
+  b.onclick=()=>{undo.push(k);redo.length=0;flip(k)}
+  b.onmouseenter=()=>point(k)
+  b.onmouseleave=()=>point(-1)
+  b.onfocus=()=>{
+   cells[tabCell].tabIndex=-1
+   b.tabIndex=0
+   tabCell=k
+   if(b.matches(':focus-visible'))point(k)
+  }
+  b.onblur=()=>point(-1)
+  b.onkeydown=e=>{
+   const d={ArrowLeft:j?-1:0,ArrowRight:j<15?1:0,ArrowUp:i?-16:0,ArrowDown:i<11?16:0}[e.key]
+   if(d!=null){e.preventDefault();cells[k+d].focus()}
+  }
+  chart.append(b)
+ }
+}
+// 只从换纱处出发，跨接缝只会找到一个起点。整行同纱时单独处理。
+function runs(){
+ const all=[]
+ pattern.forEach((row,i)=>{
+  if(row.every(y=>y===row[0]))all.push({i,j:0,n:16,y:row[0]})
+  else row.forEach((y,j)=>{
+   if(row[(j+15)%16]===y)return
+   let n=1
+   while(row[(j+n)%16]===y)n++
+   all.push({i,j,n,y})
+  })
+ })
+ return all
+}
+function flip(k){
+ const row=pattern[k>>4],j=k%16
+ row[j]=other(row[j])
+ if(signed)revoked=true
+ signed=false
+ active=-1
+ render(k>>4)
+ point(cells.findIndex(el=>el.matches(':hover,:focus-visible')))
+}
+function back(from,to){
+ if(!from.length)return
+ const k=from.pop()
+ to.push(k)
+ flip(k)
+}
+$('undo').onclick=()=>back(undo,redo)
+$('redo').onclick=()=>back(redo,undo)
+document.onkeydown=e=>{
+ if(!(e.ctrlKey||e.metaKey)||e.altKey)return
+ const key=e.key.toLowerCase()
+ if(key==='z'||key==='y'){
+  e.preventDefault()
+  $(key==='z'&&!e.shiftKey?'undo':'redo').click()
+ }
+}
+$('toggle').onchange=e=>$('seams').setAttribute('visibility',e.target.checked?'visible':'hidden')
+function preview(target){
+ let d=''
+ if(target){
+  const {i,j,n}=target
+  for(let y=i;y<24;y+=12)for(let x=j-16;x<48;x+=16)
+   d+='M'+x+' '+y+'h'+n+'v1h-'+n+'Z'
+ }
+ $('outline').setAttribute('d',d)
+ $('focusMark').setAttribute('d',d)
+}
+function point(k){
+ const i=k>>4,j=k%16
+ rows.forEach((el,r)=>el.classList.toggle('current',r===i))
+ cols.forEach((el,c)=>el.classList.toggle('current',c===j))
+ let hint=icon('M5 3v16l5-5 5 8 3-2-5-8h7Z')+'点击针格切换 A / B'
+ if(k>=0){
+  const y=pattern[i][j]
+  hint='第 '+pad(i)+' 行 · 第 '+pad(j)+' 针　点击 '+y+' → '+other(y)
+ }
+ $('hint').innerHTML=hint
+ preview(k<0?issues[active]:{i,j,n:1})
+}
+function locate(a){
+ active=a===active?-1:a
+ for(const el of chart.querySelectorAll('.mark'))el.classList.toggle('lit',+el.dataset.a===active)
+ Array.from(list.children).forEach((b,k)=>{
+  b.setAttribute('aria-pressed',k===active)
+  b.lastElementChild.innerHTML=pin+(k===active?'取消':'定位')
+ })
+ preview(issues[active])
+}
+function mark(a,i,j,n){
+ const el=document.createElement('div')
+ el.className='mark'
+ el.dataset.a=a
+ el.style.cssText='top:'+i/12*100+'%;left:'+j/16*100+'%;width:'+n/16*100+'%;height:'+100/12+'%'
+ chart.append(el)
+}
+function displayPage(index){
+ const count=Math.ceil(issues.length/2)
+ pageNo=Math.max(0,Math.min(count-1,index))
+ $('pages').hidden=count<=1
+ $('previous').disabled=pageNo===0
+ $('next').disabled=pageNo>=count-1
+ $('page').textContent=(pageNo+1)+' / '+count
+ Array.from(list.children).forEach((row,k)=>row.hidden=Math.floor(k/2)!==pageNo)
+}
+$('previous').onclick=()=>{locate(-1);displayPage(pageNo-1)}
+$('next').onclick=()=>{locate(-1);displayPage(pageNo+1)}
+function diagnostics(changedRow,longest,changed){
+ list.replaceChildren()
+ for(const el of chart.querySelectorAll('.mark'))el.remove()
+ rows.forEach((el,i)=>el.classList.toggle('warn',issues.some(v=>v.i===i)))
+ issues.forEach(({i,j,n,y},a)=>{
+  const end=j+n
+  mark(a,i,j,Math.min(n,16-j))
+  if(end>16)mark(a,i,0,end-16)
+  const range=end>16?(j===15?16:j+1+'–16')+'、'+(end===17?1:'1–'+(end-16)):(j+1)+'–'+end
+  const b=document.createElement('button')
+  b.className='row'
+  b.setAttribute('aria-pressed','false')
+  b.innerHTML='<strong>'+pad(i)+' 行</strong><span>第 '+range+' 针'+(end>16?' <small>跨缝</small>':'')+'</span><span>'+other(y)+' 纱浮线</span><b>'+n+' 针</b><span>'+pin+'定位</span>'
+  b.onclick=()=>locate(a)
+  list.append(b)
+ })
+ if(!issues.length){
+  const toB=changed.filter(k=>original[k]==='A').length
+  const detail=changed.length<=2?
+   changed.map(k=>pad(k>>4)+' 行 · 第 '+(k%16+1)+' 针　'+original[k]+' → '+other(original[k])):
+   ['A → B　'+toB+' 针','B → A　'+(changed.length-toB)+' 针']
+  list.innerHTML='<div class="empty"><strong>'+check+'12 行均通过检查，最长浮线 '+longest+' 针</strong><small><span>'+detail.join('</span><span>')+'</span></small></div>'
+ }
+ const first=issues.findIndex(v=>v.i===changedRow)
+ displayPage(first<0?pageNo:Math.floor(first/2))
+}
+function state(){
+ const n=issues.length,ok=$('confirm')
+ $('status').textContent=n+' 处超限'
+ $('status').className=n?'':'ok'
+ $('state').className='state'+(n?'':' ready')
+ const title=signed?'已确认可试织':n?'待改针':'待确认'
+ const info=signed?'改针、撤销或重做后需重新确认':(revoked?'原确认已失效，':'')+(n?'消除 '+n+' 处超限后即可确认':'请核对花面并确认试织')
+ $('state').innerHTML=(n?icon('M12 3 1.5 21h21ZM12 9v5m0 3v.1'):check)+'<strong>'+title+'</strong><small>'+info+'</small>'
+ ok.disabled=!!n||signed
+ ok.className=signed?'signed':''
+ ok.innerHTML=check+(signed?'已确认可试织':'确认可试织')
+}
+$('confirm').onclick=()=>{
+ if(issues.length||signed)return
+ signed=true
+ revoked=false
+ state()
+}
+// 在小画布上画出正针的两股纱，重复铺到整片织物上。
+function yarn(colors,variant){
+ const el=document.createElement('canvas')
+ el.width=42;el.height=52
+ const c=el.getContext('2d')
+ for(let s of [1,-1]){
+  c.setTransform(s,0,0,1,21,0)
+  c.beginPath()
+  c.moveTo(-.4,46)
+  c.bezierCurveTo(-3.8,24,4,9,15,3)
+  c.bezierCurveTo(19.6,22,13,41,-.4,46)
+  const g=c.createLinearGradient(-1,21,15.5,27)
+  colors.forEach((v,i)=>g.addColorStop(i/4,v))
+  c.fillStyle=g;c.fill()
+  c.save();c.clip()
+  const shade=c.createLinearGradient(0,4,0,45)
+  shade.addColorStop(0,'#140f0a8a')
+  shade.addColorStop(.52,'#fff0')
+  shade.addColorStop(.98,'#10090065')
+  c.fillStyle=shade;c.fillRect(-5,0,28,50)
+  for(let t=-14;t<24;t+=.86){
+   c.beginPath()
+   c.moveTo(t+12,4)
+   c.bezierCurveTo(t+9,17,t+10,25,t-9,48)
+   c.lineWidth=.75
+   c.strokeStyle=Math.sin(variant*1.37+t*3.7)>0?'#ffffff43':'#18141952'
+   c.stroke()
+  }
+  for(let k=0;k<10;k++){
+   c.beginPath()
+   c.moveTo(0,k*5+variant)
+   c.bezierCurveTo(5,k*5+5+variant,11,k*5+6+variant,17,k*5+4+variant)
+   c.lineWidth=1.2
+   c.strokeStyle='#fff1';c.stroke()
+  }
+  c.restore()
+ }
+ return el
+}
+const tiles={A:[],B:[]}
+for(let k=0;k<5;k++){
+ tiles.A.push(yarn(['#baa88d','#f2e1c5','#fff8ea','#f8e9d1','#baa78e'],k))
+ tiles.B.push(yarn(['#122436','#22466f','#395d83','#203f66','#142940'],k))
+}
+function knit(){
+ const ctx=$('cloth').getContext('2d')
+ ctx.fillStyle='#29282a';ctx.fillRect(0,0,1536,768)
+ for(let r=-1;r<25;r++)for(let c=-1;c<49;c++){
+  const v=Math.floor(Math.abs(Math.sin(r*73+c*11))*4.99)
+  ctx.drawImage(tiles[pattern[(r+12)%12][(c+16)%16]][v],c*32-5,r*32-10)
+ }
+}
+function render(changedRow){
+ const changes=[]
+ cells.forEach((b,k)=>{
+  const i=k>>4,j=k%16,y=pattern[i][j]
+  const changed=original[k]!==y
+  if(changed)changes.push(k)
+  b.className='cell '+y+(changed?' changed':'')
+  b.textContent=y
+  b.setAttribute('aria-label','第'+(i+1)+'行第'+(j+1)+'针 '+y+'，切换为'+other(y))
+ })
+ $('edits').textContent=changes.length?'已改 '+changes.length+' 针':''
+ $('undo').disabled=!undo.length
+ $('redo').disabled=!redo.length
+ const spans=runs()
+ issues=spans.filter(v=>v.n>4)
+ diagnostics(changedRow,Math.max(...spans.map(v=>v.n)),changes)
+ knit()
+ state()
+}
+render()
+point(-1)
+</script>
+</body>
+</html>

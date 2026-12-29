@@ -1,0 +1,4 @@
+interface:
+  display_name: "产品设计与可用性测试"
+  short_description: "设计产品与交互，独立优化视觉，验证操作结果是否符合使用者预期"
+  default_prompt: "使用 $product-design，根据我的目标选择设计、视觉评审或可用性测试，并给出可验证的结果。"

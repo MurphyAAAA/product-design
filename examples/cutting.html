@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JG-062 · 样柜饰条下料台</title>
+<style>
+*{box-sizing:border-box}
+:root{
+ --ink:#172638;--muted:#56677b;--rule:#d8e0ea;--blue:#145adb;--red:#b6311c;--green:#006e58;
+ --head:clamp(62px,9vh,86px);--gap:clamp(14px,2.8vh,32px);--pad:clamp(18px,1.9vw,38px);
+ --checks:clamp(90px,13vh,138px);--action:clamp(290px,23vw,394px);
+ --row:clamp(92px,calc((100vh - var(--head) - 3 * var(--gap) - var(--checks) - var(--top) - 4px) / 4),155px);
+ --top:clamp(110px,16vh,158px);--bar:clamp(60px,calc(var(--row) * .63),89px);
+ --columns:7.5vw minmax(0,1fr) 9.6vw;
+ font:clamp(15px,1.03vw,18px)/1.4 "Segoe UI","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums;color:var(--ink);background:#edf1f6
+}
+body,h1,h2,p{margin:0}
+button{font:inherit;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer;border:1px solid var(--rule);background:white;border-radius:7px;padding:0;gap:.6em}
+button:disabled{cursor:default}
+button:enabled:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid #216df2;outline-offset:3px;z-index:4}
+svg{flex:none;width:1.2em;height:1.2em;vertical-align:middle;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.85}
+.wrap{width:94%;max-width:1810px;min-width:1100px;margin:auto}
+header{background:#16283e;color:white}
+header .wrap,.flex,.title,.selected,.legend,.checks,.check,.source,.num,.dest,.sheetTitle,.total{display:flex;align-items:center}
+header .wrap{height:var(--head);gap:1em}
+h1{font-size:1.44rem;letter-spacing:.04em}
+.logo{height:2.1rem;width:2.3rem;stroke:none}
+.job{padding-left:1.4em;border-left:1px solid #506073;margin-left:.4em;color:#c8d4e3}
+.job b{color:white;letter-spacing:.035em;font-size:1.16em;margin-left:.45em}
+#notice{margin-left:auto;color:#dae5f5}
+.secondary{height:2.7rem;padding:0 1.05em;border-color:#6f8298;color:white;background:#263b53;font-weight:600}
+.secondary:hover:enabled{background:#405776}
+.secondary:disabled{background:transparent;border-color:#45586e;color:#a2b0c0}
+kbd{font:normal .82em "Segoe UI",sans-serif;opacity:.9;border:1px solid #ffffff40;border-radius:4px;padding:1px .3rem}
+main{padding:var(--gap) 0}
+.paper{background:white;box-shadow:0 3px 8px #172f4b08,0 1px 2px #172f4b09;border-radius:12px;border:1px solid var(--rule)}
+#board{display:grid;grid-template-columns:minmax(0,1fr) var(--action);grid-template-rows:var(--top) repeat(4,var(--row))}
+.left{padding:0 var(--pad);min-width:0}
+.heading{display:flex;flex-direction:column;justify-content:space-between}
+.title{gap:1rem;flex:1}
+h2{font-size:1.32rem}
+.hint,.sub,.axis,.legend,.dim,.aux{color:var(--muted);font-size:.93rem}
+.legend{margin-left:auto;gap:.55em;white-space:nowrap}
+.legend i{width:1.3rem;height:.9rem;border-radius:2px;margin-left:.75em}
+.keep{background:repeating-linear-gradient(-45deg,#e1f5ee 0 5px,#aedccd 5px 7px);border:1px solid #87c8b6}
+.waste{background:repeating-linear-gradient(45deg,#ffe5df 0 5px,#f6a493 5px 7px);border:1px solid #ea8068}
+.unit{padding-left:1em;border-left:1px solid var(--rule);margin-left:.65em}
+.row,.axis{display:grid;grid-template-columns:var(--columns);align-items:center}
+.axis{height:2.7rem;align-items:start;font-size:.88em}
+.axis span:last-child{text-align:right}
+.scale{height:100%;position:relative;display:flex;justify-content:space-between}
+.scale i{position:absolute;bottom:0;left:0;right:0;height:.42rem;background:repeating-linear-gradient(90deg,#bac7d6 0 1px,transparent 1px var(--minor))}
+.scale b{position:relative;transform:translateX(-50%);font-weight:500;width:0;display:flex;justify-content:center}
+.scale b:after{content:"";position:absolute;bottom:0;height:.82rem;border-left:1px solid #8597ad}
+.row{border-top:1px solid var(--rule);position:relative}
+.source{gap:.65rem;line-height:1}
+.source b{font-size:1.52rem}
+.source span{font-size:1.16rem;font-weight:550}
+.num{justify-content:flex-end;gap:.42rem;font-weight:600}
+.num b{font-size:1.48rem}
+.row>.num{position:relative}
+.tail{position:absolute;top:100%;right:0;font-size:.92rem;font-weight:500}
+.bad{color:var(--red)}
+.good{color:var(--green)}
+.track{height:100%;position:relative;display:flex;align-items:center;background:linear-gradient(to right,#e4eaf1 1px,transparent 1px) 0 0 / var(--major) 100%}
+.piece{isolation:isolate;position:relative;flex:none;flex-direction:column;gap:.02em;line-height:1.25;height:var(--bar);border-radius:4px;border:0;background:#e2e9f2;box-shadow:inset 0 0 0 1px #b4c3d6}
+.track .piece{border-right:2px solid white}
+.piece:hover{background:#d0e2ff;box-shadow:inset 0 0 0 2px #7398d2}
+.piece b{font-size:1.08rem;display:flex;align-items:center;gap:.34em}
+.piece strong{font-size:1.29rem;font-weight:600}
+.piece svg{width:1em;height:1em}
+.piece[aria-pressed=true]{color:#003589;background:#cfe2ff;z-index:1}
+.piece[aria-pressed=true]:after{content:"";position:absolute;inset:0;border-radius:4px;border:3px solid var(--blue)}
+.tick{position:absolute;top:-.45em;left:-.4em;color:white;background:var(--blue);height:1.36em;width:1.36em;display:grid;place-items:center;border-radius:50%;z-index:1}
+.tick svg{stroke-width:3}
+.piece .waste{position:absolute;right:0;top:0;bottom:0;z-index:-1;border:0;border-radius:0 4px 4px 0}
+.piece .waste.edge{box-shadow:inset 2px 0 #d24c34}
+.piece .waste.behind{mask-image:linear-gradient(black 10%,#0003 28% 72%,black 90%)}
+.narrow strong{font-size:1.12rem}
+.narrow .tick{top:-.68em;left:calc(50% - .68em)}
+.track .keep{height:var(--bar);border-radius:0 4px 4px 0;flex:none;position:relative}
+.end{pointer-events:none;position:absolute;top:calc(50% - var(--bar) / 2);height:var(--bar);width:2px;z-index:2}
+.end:before,.end:after{content:"";position:absolute;left:-1px;width:3px;height:10px;background:currentColor}
+.end:before{top:-9px}.end:after{bottom:-9px}
+.tray{display:flex;gap:.6rem;grid-column:2/4;align-items:center}
+.tray button{flex:1;max-width:7.5rem}
+.trayTitle{font-size:1.18rem;font-weight:bold}
+.trayTitle small{font-weight:500;color:var(--muted);margin-left:.55em}
+.side{display:flex;align-items:center;padding:0 1.27rem;background:#f3f7fe;border-left:1px solid #d0ddee}
+.info{border-radius:0 11px 0 0;flex-direction:column;align-items:stretch;justify-content:space-evenly}
+.selected{gap:.55em;font-weight:600;color:#164692}
+.selected b{font-size:1.46rem;color:var(--blue)}
+.selected span{margin-left:auto;font-size:.96rem}
+.calc{font-size:.96rem;display:flex;align-items:center;justify-content:space-between;white-space:nowrap}
+.calc b{font-size:1.15em}
+.preview{border-top:1px solid #d0ddee;justify-content:center}
+.side:last-child{border-radius:0 0 11px 0}
+.dest{height:calc(var(--bar) - 4px);width:100%;padding:0 .8rem;justify-content:space-between;gap:.35em;font-weight:600;border-color:#aec4e3;color:#144da8;box-shadow:0 2px 3px #1935570b}
+.dest:hover{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.dest .num{font-size:.93rem;gap:.32em;margin-left:auto}
+.dest .num b{font-size:1.2rem}
+.home{display:flex;gap:.45em;align-items:center;color:#455e80;font-weight:600}
+.release{display:flex;align-items:center;justify-content:space-between;flex:1;gap:.4em;padding:0 .9rem;color:#455e80}
+.release .num{margin-left:auto;color:inherit}
+.release b{font-size:1.1rem}
+.giveBack{justify-content:center}
+.checks{margin-top:var(--gap);height:var(--checks);padding:0 var(--pad);gap:2.2vw}
+.check{gap:.75em;flex:1}
+.check+.check{border-left:1px solid var(--rule);padding-left:2.2vw}
+.check svg{width:1.45em;height:1.45em}
+.check b{font-weight:650;font-size:1.06rem}
+.check p{margin-top:.28em}
+.submit{background:var(--blue);font-weight:650;font-size:1.12rem;color:white;border:none;padding:0 1.45rem;height:3.1rem}
+.submit:disabled{color:#647589;background:#e0e6ee}
+.submit:enabled:hover{background:#0849b8}
+#sheet{padding:2.6rem 3rem;margin:auto;max-width:78rem}
+.sheetTitle{justify-content:space-between;margin-bottom:1.5rem}
+.sheetTitle h2{font-size:1.7rem}
+table{margin:1.6rem 0;border-collapse:collapse;text-align:left;width:100%}
+th,td{padding:1.2rem .8rem;border-bottom:1px solid var(--rule)}
+th{font-weight:600;background:#f0f4fa;color:var(--muted)}
+td{font-size:1.18rem}
+td:first-child{font-weight:bold}
+td svg{color:#75879d;margin:0 .45em;width:1em}
+.total{justify-content:space-between;font-size:1.13rem}
+.total strong{display:flex;align-items:center;gap:.45em}
+.reserve{font-weight:700;color:var(--green)}
+.reserve small{margin-left:.6rem;font-weight:500}
+@media(max-width:1250px){
+ :root{--columns:90px minmax(0,1fr) 117px}
+ .source{gap:.38em}.checks{gap:1.4vw}.check+.check{padding-left:1.4vw}
+}
+@media(max-height:700px){
+ :root{--top:98px;--checks:80px;--gap:12px;--head:54px;--bar:54px;--row:clamp(78px,calc((100vh - 272px)/4),100px)}
+ .axis{height:2.3rem}.scale b:after{height:.65rem}
+}
+@media print{
+ header{display:none}
+ :root{font-size:11pt;background:white}
+ main.wrap{width:auto;min-width:0;padding:0}
+ #sheet{border:none;box-shadow:none;padding:0}
+ td,th{padding:1em .4em}
+}
+</style>
+<header><div class="wrap">
+<svg class="logo" viewBox="0 0 40 36" aria-hidden="true"><path fill="#89b1ed" d="M0 29 14 5h8L8 29zm11 0L25 5h8L19 29z"/><path fill="#fff" d="M22 29 35 7l5 8-8 14z"/></svg>
+<h1>样柜饰条下料台</h1><div class="job">工单 <b>JG-062</b></div>
+<div role="status" id="notice"></div><div id="tools"></div>
+</div></header>
+<main class="wrap"></main>
+<script>
+'use strict'
+const lengths={L1:960,M1:760,S1:580,L2:960,M2:760,S2:580,D1:320,T1:480,T2:480}
+const stock={A:2309,B:2149,C:1949}, names=Object.keys(stock), tray='待排', kerf=3
+const inventory=Object.keys(lengths), minKeep=400
+let rows={A:['L1','M1','S1'],B:['L2','M2','S2'],C:['D1','T1'],待排:['T2']}
+let selected='S2', handoff=false
+const undo=[], main=document.querySelector('main'), tools=document.querySelector('#tools'), notice=document.querySelector('#notice')
+const paths={
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2"/>',
+ tick:'<path d="m5 12 5 5 9-10"/>',
+ arrow:'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+ next:'<path d="m9 6 6 6-6 6"/>',
+ undo:'<path d="M3 8h11a6 6 0 0 1 0 12H8M8 3 3 8l5 5"/>',
+ tray:'<path d="M3 14v6h18v-6M12 3v12m-5-5 5 5 5-5"/>',
+ pin:'<path d="M19 10c0 5-7 12-7 12S5 15 5 10a7 7 0 0 1 14 0Z"/><circle cx="12" cy="10" r="2.4"/>',
+ ok:'<circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/>',
+ warn:'<path d="M12 3 1.7 21h20.6ZM12 10v4m0 3v.2"/>'
+}
+const icon=name=>`<svg aria-hidden="true" viewBox="0 0 24 24">${paths[name]}</svg>`
+const size=id=>lengths[id]+kerf
+const used=n=>rows[n].reduce((sum,id)=>sum+size(id),0)
+const left=n=>stock[n]-used(n)
+const home=()=>Object.keys(rows).find(n=>rows[n].includes(selected))
+const locationText=n=>(n===tray?'待排区':n)+' · 第 '+(rows[n].indexOf(selected)+1)+' 件'
+function num(v,tail){
+ const end=tail?`<span class="tail">末件 ${tail}</span>`:''
+ return `<span class="num ${v<0?'bad':v>0?'good':''}">${v<0?'超出':'剩余'} <b>${Math.abs(v)}</b>${end}</span>`
+}
+function piece(id,n,i,width=0,excess=0){
+ const active=id===selected, fixed=id==='L1'
+ return `<button class="piece ${width&&width<.083?'narrow':''}" data-id="${id}" aria-pressed="${active}" aria-label="${id}，成品 ${lengths[id]} 毫米，${n}第 ${i+1} 件${fixed?'，已定位':''}" style="${width?'width:'+100*width+'%':''}">
+ ${excess?`<span class="waste ${excess<1?'edge':''} ${excess>.3||width<.1?'behind':''}" style="width:${excess*100}%"></span>`:''}
+ ${active?`<span class="tick">${icon('tick')}</span>`:''}
+ <b>${fixed?icon('lock'):''}${id}</b><strong>${lengths[id]}</strong></button>`
+}
+function track(n,scale){
+ let end=0
+ const pieces=rows[n].map((id,i)=>{
+  end+=size(id)
+  const excess=Math.min(1,Math.max(0,(end-stock[n])/size(id)))
+  return piece(id,n,i,size(id)/scale,excess)
+ }).join('')
+ const available=left(n)
+ return `<div class="row left">
+ <div class="source"><b>${n}</b><span>${stock[n]}</span></div>
+ <div class="track">${pieces}
+ ${available>0?`<div class="keep" style="width:${available*100/scale}%"></div>`:''}
+ <i class="end ${available<0?'bad':''}" style="left:${stock[n]*100/scale}%"></i>
+ </div>${num(available,available<0&&rows[n].at(-1))}</div>`
+}
+function destination(n,from){
+ let control
+ if(selected==='L1')control=n==='A'?`<span class="home">${icon('lock')}已定位在 A 首位</span>`:''
+ else if(n===from)control=n===tray?`<span class="home">${icon('pin')}当前在待排区</span>`:
+  `<div class="release">${icon('pin')}从 ${n} 取下后${num(left(n)+size(selected))}</div>`
+ else if(n===tray)control=`<button class="dest giveBack" data-to="待排">${icon('tray')}退回待排</button>`
+ else control=`<button class="dest" data-to="${n}"><span>移至 ${n} 末尾</span>${num(left(n)-size(selected))}${icon('next')}</button>`
+ return `<div class="side preview">${control}</div>`
+}
+function check(ok,title,detail){
+ return `<div class="check"><span class="${ok?'good':'bad'}">${icon(ok?'ok':'warn')}</span><div><b class="${ok?'':'bad'}">${title}</b><p class="sub">${detail}</p></div></div>`
+}
+function summary(){
+ const assigned=names.flatMap(n=>rows[n])
+ const complete=!rows[tray].length&&assigned.length===inventory.length&&inventory.every(id=>assigned.includes(id))
+ const over=names.filter(n=>left(n)<0), best=names.reduce((a,b)=>left(a)>=left(b)?a:b)
+ const retained=left(best)>=minKeep, ready=complete&&!over.length&&retained&&rows.A[0]==='L1'
+ return {assigned,complete,over,best,retained,ready}
+}
+function render(){
+ const {assigned,complete,over,best,retained,ready}=summary()
+ if(ready&&handoff)return report(best)
+ const from=home(), count=rows[tray].length
+ // 整张图共用一把尺，临时超长时扩大显示范围，保留每个末件。
+ const max=Math.max(2500,...names.map(used)), step=max>3500?1000:500
+ const steps=Math.ceil(max/step),scale=steps*step
+ const labels=Array.from({length:steps+1},(_,i)=>`<b>${i*step}</b>`).join('')
+ const last=undo.at(-1)
+ tools.innerHTML=`<button class="secondary" id="undo" ${last?`title="撤销 ${last.selected} 从 ${last.from} 到 ${last.to} 的移动"`:'disabled'}>${icon('undo')}撤销移动 <kbd>Ctrl Z</kbd></button>`
+ main.innerHTML=`<section class="paper" id="board" aria-label="排料与试排" style="--major:${100/steps}%;--minor:${10000/scale}%">
+ <div class="heading left"><div class="title"><h2>排料图</h2><span class="hint">点击工件选中，在右侧调整位置</span>
+ <div class="legend"><i class="keep"></i>余料<i class="waste"></i>超出<span class="unit">单位 mm</span></div></div>
+ <div class="axis"><span>原料 / 可用</span><div class="scale" aria-hidden="true"><i></i>${labels}</div><span>当前余量</span></div></div>
+ <div class="side info" aria-live="polite">
+ <div class="selected">已选 <b>${selected}</b><span>${locationText(from)}</span></div>
+ <div class="calc"><span>成品 <b>${lengths[selected]}</b></span> + <span>锯缝 <b>${kerf}</b></span> = <span>占用 <b>${size(selected)}</b></span></div>
+ <div class="sub">${selected==='L1'?'首件已定位，不能移动':'移动后余量（mm） · 允许临时超长'}</div>
+ </div>
+ ${names.map(n=>track(n,scale)+destination(n,from)).join('')}
+ <div class="row left"><div class="trayTitle">待排<small>${count} 件</small></div><div class="tray">${rows[tray].map((id,i)=>piece(id,tray,i)).join('')||`<span class="hint">全部工件已排入原料</span>`}</div></div>${destination(tray,from)}
+ </section>
+ <section class="checks paper"><h2>交接核对</h2>
+ ${check(complete,`已排 ${assigned.length} / ${inventory.length} 件`,complete?'每件均已排入一次':`还有 ${count} 件待排`)}
+ ${check(!over.length,over.length?`${over.join('、')} 超长`:'原料均未超长',`每件锯缝 ${kerf} mm，含末件`)}
+ ${check(retained,`最长余料 ${best} · ${left(best)} mm`,retained?`返工需单段 ≥ ${minKeep} mm`:`返工需 ${minKeep} mm，单段还差 ${minKeep-left(best)} mm`)}
+ <button class="submit" id="generate" ${ready?'':'disabled'}>生成交接单${icon('arrow')}</button></section>`
+}
+function report(best){
+ tools.innerHTML=`<button class="secondary" id="back">${icon('undo')}返回修改</button>`
+ main.innerHTML=`<article class="paper" id="sheet">
+ <div class="sheetTitle"><h2>样柜铝饰条 · 下料交接单</h2><b>工单 JG-062　 /　 共 ${inventory.length} 件</b></div>
+ <p>单位为毫米（mm）。从左端起按箭头顺序下料，L1 已定位。每件另计 ${kerf} mm 锯缝，含末件。</p>
+ <table><thead><tr><th>原料</th><th>可用长度</th><th>下料顺序（件号 · 成品长度）</th><th>用料含锯缝</th><th>余量</th></tr></thead>
+ <tbody>${names.map(n=>`<tr><td>${n}</td><td>${stock[n]}</td><td>${rows[n].map(id=>`<b>${id}</b> · ${lengths[id]}`).join(icon('arrow'))}</td><td>${used(n)}</td><td class="${best===n?'reserve':''}">${left(n)}${best===n?'<small>留作返工</small>':''}</td></tr>`).join('')}</tbody></table>
+ <div class="total"><strong class="good">${icon('ok')}返工留料　保留 ${best} 末端整段 ${left(best)} mm</strong><b>整单锯缝损耗　${inventory.length} × ${kerf} = ${inventory.length*kerf} mm</b></div>
+ </article>`
+}
+function move(to){
+ const from=home()
+ if(selected==='L1'||from===to||!rows[to])return
+ // 只替换移出和移入位置的数组，撤销时保留原来的件序。
+ undo.push({rows,selected,from,to})
+ rows={...rows,[from]:rows[from].filter(id=>id!==selected),[to]:[...rows[to],selected]}
+ notice.textContent=`${selected} 已从 ${from} 移至 ${to}${to===tray?'':' 末尾'}`
+ render()
+}
+function revert(){
+ if(handoff||!undo.length)return
+ const last=undo.pop()
+ rows=last.rows
+ selected=last.selected
+ notice.textContent=`已撤销 · ${selected} 回到 ${locationText(last.from)}`
+ render()
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button')
+ if(!b||b.disabled)return
+ const {id,to}=b.dataset
+ if(id){
+  selected=id
+  render()
+ }else if(to)move(to)
+ else if(b.id==='undo')revert()
+ else if(b.id==='generate'||b.id==='back'){
+  handoff=b.id==='generate'
+  notice.textContent=''
+  render()
+ }
+ if(e.detail===0)document.querySelector(handoff?'#back':`[data-id="${selected}"]`).focus()
+})
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'){
+  e.preventDefault()
+  if(!e.repeat&&undo.length&&!handoff){
+   revert()
+   document.querySelector(`[data-id="${selected}"]`).focus()
+  }
+ }
+})
+render()
+</script>
+</html>

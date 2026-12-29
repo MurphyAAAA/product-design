@@ -1,0 +1,10 @@
+# 本地恢复资料与原文存档
+/.local/
+*.zip
+
+# 本机工具产生的文件
+.DS_Store
+Thumbs.db
+Desktop.ini
+__pycache__/
+*.pyc
